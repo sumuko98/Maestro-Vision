@@ -38,7 +38,11 @@ self.onmessage = async ({ data }) => {
       processing = true;
       const started = performance.now();
       try {
-        context.drawImage(data.bitmap, 0, 0, 640, 360);
+        // Keep the camera's aspect ratio: stretching a 4:3 frame to 16:9 distorts hands.
+        const width = Math.min(640, data.bitmap.width);
+        const height = Math.max(1, Math.round(data.bitmap.height * width / data.bitmap.width));
+        if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+        context.drawImage(data.bitmap, 0, 0, width, height);
         data.bitmap.close();
         await hands.send({ image: canvas });
         self.postMessage({ type: 'results', results: currentResults, inferenceMs: performance.now() - started });
